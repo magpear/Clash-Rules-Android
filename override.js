@@ -1,6 +1,6 @@
-// Clash-Rules-Android v1.0.2
+// Clash-Rules-Android v1.0.3
 function main(config) {
-  const source = "https://raw.githubusercontent.com/moedream123-code/Clash-Rules-Android/v1.0.2/rules/";
+  const source = "https://raw.githubusercontent.com/moedream123-code/Clash-Rules-Android/v1.0.3/rules/";
   const snapshots = {
   "ai-apps": [
     "PROCESS-NAME,com.openai.chatgpt",
@@ -10,7 +10,8 @@ function main(config) {
   "compatibility": [
     "DOMAIN,scp-wiki-cn.wikidot.com",
     "DOMAIN,scp-wiki-cn.wdfiles.com",
-    "DOMAIN,app-measurement.com"
+    "DOMAIN,app-measurement.com",
+    "DOMAIN-SUFFIX,scp-cn.wiki"
   ],
   "ai-domains": [
     "DOMAIN-SUFFIX,openai.com",
@@ -148,8 +149,12 @@ function main(config) {
     throw new Error("Apply only the v1 script to the original subscription.");
   }
   const regional = [
-    [taiwan, /^(Taiwan\b|台湾|台灣|🇹🇼|TW(?:[ _-]|$))/i],
-    [japan, /^(Japan\b|日本|🇯🇵|JP(?:[ _-]|$)|Tokyo\b|Osaka\b)/i],
+    [taiwan, /^(Taiwan\b|台湾|台灣|🇹🇼|TW(?:[ _-]|$))/i, {
+      url: "https://www.gstatic.com/generate_204", "expected-status": "204", lazy: true,
+    }],
+    [japan, /^(Japan\b|日本|🇯🇵|JP(?:[ _-]|$)|Tokyo\b|Osaka\b)/i, {
+      url: "https://www.nicovideo.jp/video_top", "expected-status": "200", lazy: false,
+    }],
   ];
   const eligibleTypes = new Set(["vless", "vmess", "trojan", "ss", "hysteria2", "tuic", "wireguard"]);
   const eligible = outbounds.filter(node => node.udp === true && !node["dialer-proxy"] && eligibleTypes.has(node.type));
@@ -159,7 +164,7 @@ function main(config) {
       throw new Error("Regional policy name already in use: " + name);
     }
   }
-  const regionalGroups = regional.flatMap(([name, region]) => {
+  const regionalGroups = regional.flatMap(([name, region, healthCheck]) => {
     const automatic = name + "-Auto";
     const candidates = [...new Set(eligible.map(node => node.name).filter(node => region.test(node)))];
     const selector = {
@@ -170,8 +175,7 @@ function main(config) {
     if (!candidates.length) return [selector];
     return [selector, {
       name: automatic, type: "fallback", hidden: true, proxies: candidates,
-      "empty-fallback": "REJECT", url: "https://www.gstatic.com/generate_204",
-      "expected-status": "204", interval: 300, timeout: 5000, lazy: true,
+      "empty-fallback": "REJECT", interval: 300, timeout: 5000, ...healthCheck,
     }];
   });
 
