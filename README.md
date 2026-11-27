@@ -1,4 +1,4 @@
-# Clash-Rules-Android v1.0.0
+# Clash-Rules-Android v1.0.1
 
 适用于 FlClash Android 0.9.4 与 FlyintPro 订阅。规则模式下只显示一个手动策略组 `FlyintPro`。
 
@@ -6,6 +6,7 @@
 | --- | --- |
 | ChatGPT、Gemini、Grok 的独立应用及服务域名，NotebookLM 域名 | 台湾节点 |
 | Niconico、Qoo10 日本版、LINE 的应用及服务域名 | 日本节点 |
+| SCP 中文站页面和附件，未匹配 AI 应用的 `app-measurement.com` | FlyintPro 当前选择 |
 | Instagram、Threads、X、Facebook、Messenger、WhatsApp、Telegram | FlyintPro 当前选择 |
 | QQ 自有域名及普通国内服务 | FlyintPro 原订阅的直连规则 |
 | 其他连接 | 依次检查原订阅规则，最后进入 FlyintPro |
@@ -14,13 +15,13 @@
 
 ## 导入与回退
 
-在当前订阅的「扩展 → 脚本 → 前往配置脚本 → ＋ → 通过 URL 导入」粘贴地址，返回订阅选择 v1.0.0 脚本并应用。
+在当前订阅的「扩展 → 脚本 → 前往配置脚本 → ＋ → 通过 URL 导入」粘贴地址，返回订阅选择 v1.0.1 脚本并应用。
 
 ```text
-https://raw.githubusercontent.com/moedream123-code/Clash-Rules-Android/v1.0.0/override.js
+https://raw.githubusercontent.com/moedream123-code/Clash-Rules-Android/v1.0.1/override.js
 ```
 
-保留旧脚本以便回退。需要回退时，在同一个订阅选回旧脚本再应用。七个 YAML 每小时检查更新，首次离线可使用脚本内置快照。
+保留旧脚本以便回退。需要回退时，在同一个订阅选回旧脚本再应用。八个 YAML 每小时检查更新，首次离线可使用脚本内置快照。
 
 ## 规则分析
 

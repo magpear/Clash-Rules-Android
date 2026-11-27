@@ -1,11 +1,16 @@
-// Clash-Rules-Android v1.0.0
+// Clash-Rules-Android v1.0.1
 function main(config) {
-  const source = "https://raw.githubusercontent.com/moedream123-code/Clash-Rules-Android/v1.0.0/rules/";
+  const source = "https://raw.githubusercontent.com/moedream123-code/Clash-Rules-Android/v1.0.1/rules/";
   const snapshots = {
   "ai-apps": [
     "PROCESS-NAME,com.openai.chatgpt",
     "PROCESS-NAME,com.google.android.apps.bard",
     "PROCESS-NAME,ai.x.grok"
+  ],
+  "compatibility": [
+    "DOMAIN,scp-wiki-cn.wikidot.com",
+    "DOMAIN,scp-wiki-cn.wdfiles.com",
+    "DOMAIN,app-measurement.com"
   ],
   "ai-domains": [
     "DOMAIN-SUFFIX,openai.com",
@@ -126,6 +131,7 @@ function main(config) {
     ["ai-apps", taiwan],
     ["japan-apps", japan],
     ["ai-domains", taiwan],
+    ["compatibility", flyint],
     ["japan-domains", japan],
     ["social-apps", flyint],
     ["social-domains", flyint],

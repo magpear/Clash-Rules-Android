@@ -14,13 +14,15 @@
 
 FlyintPro 是手动选择组，选项包含单节点、自动选择、故障转移和 DIRECT。自动选择是 `url-test`，故障转移是 `fallback`。v1.0.0 隐藏这两个辅助组的独立界面入口，从 FlyintPro 内仍可选择。订阅原 DNS 使用 fake-ip。
 
-## v1.0.0 如何合并
+## v1.0.1 如何合并
 
 Mihomo 按规则从上到下匹配。脚本先加 AI、日系的包名及对应服务域名，再加社交包名和域名，最后加 Telegram 官方数据中心 IP。Grok 专用域名先于 X 包名规则生效。每条专用规则后有 UDP 拦截保护，避免策略不支持 UDP 时落到后续出口。脚本随后交还给原订阅。原订阅里重叠的 AI、LINE 等规则保持原序，为远程规则调整后的范围提供默认行为。
 
-旧手机版继承的 SCP 例外、桌面登录白名单、单独的 app-measurement 覆写、回环副本、空拦截列表和桌面式 GPT 地区组都已移除。订阅内的 Windows 可执行文件进程规则也被过滤。ChatGPT 原本全局共享的 WorkOS、Cloudflare 域名回到订阅逐连接判定，ChatGPT 应用本身识别到包名时仍走台湾。回环使用原订阅定义。
+兼容性规则在 AI 包名和专用域名匹配之后、原订阅之前执行。SCP 中文站的页面与附件主机名分别用精确规则进入 FlyintPro，避免被原订阅的 `DOMAIN-KEYWORD,-cn,DIRECT` 抢先判为直连。`app-measurement.com` 也有精确兜底，避免走到原订阅的 IP 判定。已匹配 AI 应用包名的连接走台湾。
 
-普通 X 走 FlyintPro。Grok 独立包名、`grok.com`、`x.ai` 和 `grok.x.com` 走台湾。普通 Google 搜索及通用 Google 进程按域名继续走原订阅。当前快照里 `app-measurement.com` 由 MATCH 进入 FlyintPro，`googleadservices.com` 仍命中原先的广告拦截。QQ 继续命中原订阅的域名直连。
+桌面登录白名单、回环副本、空拦截列表和桌面式 GPT 地区组已移除。订阅内的 Windows 可执行文件进程规则也被过滤。ChatGPT 原本全局共享的 WorkOS、Cloudflare 域名回到订阅逐连接判定，ChatGPT 应用本身识别到包名时仍走台湾。回环使用原订阅定义。
+
+普通 X 走 FlyintPro。Grok 独立包名、`grok.com`、`x.ai` 和 `grok.x.com` 走台湾。普通 Google 搜索及通用 Google 进程按域名继续走原订阅。`googleadservices.com` 命中原先的广告拦截。QQ 继续命中原订阅的域名直连。
 
 FlClash 需要 VPN 接管应用才能从连接 UID 查 Android 包名。客户端的自定义前置规则、DNS 覆盖和 VPN 应用排除会影响实际结果。地区标签和 HTTP 204 健康检查用于筛选节点，服务登录与账号可用性需要实机验证。
 
