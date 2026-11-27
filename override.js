@@ -1,6 +1,6 @@
-// Clash-Rules-Android v1.0.1
+// Clash-Rules-Android v1.0.2
 function main(config) {
-  const source = "https://raw.githubusercontent.com/moedream123-code/Clash-Rules-Android/v1.0.1/rules/";
+  const source = "https://raw.githubusercontent.com/moedream123-code/Clash-Rules-Android/v1.0.2/rules/";
   const snapshots = {
   "ai-apps": [
     "PROCESS-NAME,com.openai.chatgpt",
@@ -153,16 +153,26 @@ function main(config) {
   ];
   const eligibleTypes = new Set(["vless", "vmess", "trojan", "ss", "hysteria2", "tuic", "wireguard"]);
   const eligible = outbounds.filter(node => node.udp === true && !node["dialer-proxy"] && eligibleTypes.has(node.type));
-  const regionalGroups = regional.map(([name, region]) => {
+  const regionalNames = new Set(regional.flatMap(([name]) => [name, name + "-Auto"]));
+  for (const name of regionalNames) {
     if (outbounds.some(node => node.name === name) || (!reapplied && groups.some(group => group.name === name))) {
       throw new Error("Regional policy name already in use: " + name);
     }
+  }
+  const regionalGroups = regional.flatMap(([name, region]) => {
+    const automatic = name + "-Auto";
     const candidates = [...new Set(eligible.map(node => node.name).filter(node => region.test(node)))];
-    return {
-      name, type: "fallback", hidden: true, proxies: candidates.length ? candidates : ["REJECT"],
+    const selector = {
+      name, type: "select", hidden: false,
+      proxies: candidates.length ? [automatic, ...candidates] : ["REJECT"],
+      "empty-fallback": "REJECT",
+    };
+    if (!candidates.length) return [selector];
+    return [selector, {
+      name: automatic, type: "fallback", hidden: true, proxies: candidates,
       "empty-fallback": "REJECT", url: "https://www.gstatic.com/generate_204",
       "expected-status": "204", interval: 300, timeout: 5000, lazy: true,
-    };
+    }];
   });
 
   const providers = { ...config["rule-providers"] };
@@ -179,7 +189,7 @@ function main(config) {
 
   config.rules = [...prefix, ...original.filter(rule => !/^PROCESS-NAME,[^,]+\.exe,/i.test(rule))];
   config["proxy-groups"] = [
-    ...groups.filter(group => group.name !== taiwan && group.name !== japan)
+    ...groups.filter(group => !regionalNames.has(group.name))
       .map(group => ({...group, hidden: group.name !== flyint})),
     ...regionalGroups,
   ];
