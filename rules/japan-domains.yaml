@@ -1,8 +1,11 @@
 payload:
-  - 'PROCESS-NAME,jp.nicovideo.android'
-  - 'PROCESS-NAME,jp.co.dwango.nicocas'
   - 'DOMAIN-SUFFIX,nicovideo.jp'
   - 'DOMAIN-SUFFIX,nimg.jp'
   - 'DOMAIN-SUFFIX,nico.ms'
   - 'DOMAIN-SUFFIX,nicochannel.jp'
   - 'DOMAIN-SUFFIX,dmc.nico'
+  - 'DOMAIN-SUFFIX,qoo10.jp'
+  - 'DOMAIN-SUFFIX,image-qoo10.jp'
+  - 'DOMAIN-SUFFIX,line.me'
+  - 'DOMAIN-SUFFIX,line-apps.com'
+  - 'DOMAIN-SUFFIX,line-scdn.net'
