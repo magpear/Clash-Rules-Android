@@ -3,6 +3,7 @@ function main(config) {
   const source = "https://raw.githubusercontent.com/magpear/Clash-Rules-Android/v1.0.3/rules/";
   const tabletSource = "https://raw.githubusercontent.com/magpear/Clash-Rules-Android/hyperos4-xiaomi-pad/rules/";
   const tabletDirect = "hyperos4-xiaomi-pad-direct";
+  const googleTaiwan = "hyperos4-google-tw";
   const snapshots = {
   "ai-apps": [
     "PROCESS-NAME,com.openai.chatgpt",
@@ -140,6 +141,22 @@ function main(config) {
     "DOMAIN,resolver.msg.xiaomi.net",
     "DOMAIN,connect.rom.miui.com"
   ];
+  snapshots[googleTaiwan] = [
+    "DOMAIN-SUFFIX,google.com",
+    "DOMAIN-SUFFIX,google.com.tw",
+    "DOMAIN-SUFFIX,google.com.hk",
+    "DOMAIN-SUFFIX,google.cn",
+    "DOMAIN-SUFFIX,googleapis.com",
+    "DOMAIN-SUFFIX,googleapis.cn",
+    "DOMAIN-SUFFIX,gstatic.com",
+    "DOMAIN-SUFFIX,gstatic.cn",
+    "DOMAIN-SUFFIX,googleusercontent.com",
+    "DOMAIN-SUFFIX,ggpht.com",
+    "DOMAIN-SUFFIX,gvt1.com",
+    "DOMAIN-SUFFIX,gvt2.com",
+    "DOMAIN-SUFFIX,gvt3.com",
+    "DOMAIN,dns.google"
+  ];
   const taiwan = "Android-AI-TW";
   const japan = "Android-JP";
   const flyint = "FlyintPro";
@@ -161,14 +178,17 @@ function main(config) {
     [tabletDirect, "DIRECT"],
   ];
   const providerId = file => "android-v1-" + file;
-  const prefix = policy.flatMap(([file, group]) => {
+  const route = ([file, group]) => {
     const id = providerId(file);
     const rule = "RULE-SET," + id + "," + group;
     if (group === "DIRECT") return [rule];
     return [rule, "AND,((NETWORK,UDP),(RULE-SET," + id + ")),REJECT"];
-  });
-  const reapplied = prefix.every((rule, i) => rule === config.rules[i]);
-  const original = reapplied ? config.rules.slice(prefix.length) : config.rules;
+  };
+  const previousPrefix = policy.flatMap(route);
+  const prefix = [...previousPrefix, ...route([googleTaiwan, taiwan])];
+  const appliedPrefix = [prefix, previousPrefix]
+    .find(candidate => candidate.every((rule, i) => rule === config.rules[i]));
+  const original = appliedPrefix ? config.rules.slice(appliedPrefix.length) : config.rules;
   if (original.some(rule => /RULE-SET,(?:clash-rules-sync-|clash-android-|android-v1-)/.test(rule))) {
     throw new Error("Apply only the v1 script to the original subscription.");
   }
@@ -184,7 +204,7 @@ function main(config) {
   const eligible = outbounds.filter(node => node.udp === true && !node["dialer-proxy"] && eligibleTypes.has(node.type));
   const regionalNames = new Set(regional.flatMap(([name]) => [name, name + "-Auto"]));
   for (const name of regionalNames) {
-    if (outbounds.some(node => node.name === name) || (!reapplied && groups.some(group => group.name === name))) {
+    if (outbounds.some(node => node.name === name) || (!appliedPrefix && groups.some(group => group.name === name))) {
       throw new Error("Regional policy name already in use: " + name);
     }
   }
@@ -206,9 +226,10 @@ function main(config) {
   const providers = { ...config["rule-providers"] };
   for (const [file, payload] of Object.entries(snapshots)) {
     const id = providerId(file);
-    const url = (file === tabletDirect ? tabletSource : source) + file + ".yaml";
+    const base = file === tabletDirect || file === googleTaiwan ? tabletSource : source;
+    const url = base + file + ".yaml";
     const existing = providers[id];
-    if (existing && (!reapplied || existing.url !== url)) throw new Error("Rule provider name already in use: " + id);
+    if (existing && (!appliedPrefix || existing.url !== url)) throw new Error("Rule provider name already in use: " + id);
     providers[id] = {
       type: "http", behavior: "classical", format: "yaml", url, proxy: flyint,
       path: existing?.path || "./rules/android-v1/" + file + ".yaml", interval: 3600, payload,
@@ -223,8 +244,17 @@ function main(config) {
   ];
   config["rule-providers"] = providers;
   if (config["find-process-mode"] === "off") config["find-process-mode"] = "strict";
-  if (config.dns && config.dns.enable !== false) {
-    const nameserverPolicy = { ...config.dns["nameserver-policy"] };
+  if (config.dns?.enable !== false) {
+    const dns = { ...config.dns };
+    const googleResolver = "https://1.1.1.1/dns-query#" + taiwan;
+    const googleDns = {};
+    for (const rule of snapshots[googleTaiwan]) {
+      const [kind, host] = rule.split(",");
+      googleDns[kind === "DOMAIN" ? host : "+." + host] = googleResolver;
+    }
+    googleDns["rule-set:" + providerId(googleTaiwan)] = googleResolver;
+    // Mihomo checks policy entries in order. Put Google before subscription rule sets.
+    const nameserverPolicy = { ...googleDns, ...dns["nameserver-policy"], ...googleDns };
     for (const [file, group] of [["ai-domains", taiwan], ["japan-domains", japan], ["social-domains", flyint]]) {
       const resolver = "https://1.1.1.1/dns-query#" + group;
       nameserverPolicy["rule-set:" + providerId(file)] = resolver;
@@ -233,7 +263,12 @@ function main(config) {
         nameserverPolicy[kind === "DOMAIN" ? host : "+." + host] = resolver;
       }
     }
-    config.dns["nameserver-policy"] = nameserverPolicy;
+    dns["nameserver-policy"] = nameserverPolicy;
+    config.dns = dns;
+    // Capture plain DNS inside TUN so nameserver-policy can route it by query name.
+    const tun = { ...config.tun };
+    tun["dns-hijack"] = [...new Set([...(tun["dns-hijack"] || []), "any:53", "tcp://any:53"])];
+    config.tun = tun;
   }
   return config;
 }
