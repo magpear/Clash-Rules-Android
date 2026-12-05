@@ -1,0 +1,22 @@
+payload:
+  # 小米账号和云服务
+  - 'DOMAIN-SUFFIX,account.xiaomi.com'
+  - 'DOMAIN-SUFFIX,id.mi.com'
+  - 'DOMAIN,i.mi.com'
+  - 'DOMAIN,i.xiaomi.com'
+  - 'DOMAIN-SUFFIX,micloud.xiaomi.net'
+  # 系统更新检查和下载
+  - 'DOMAIN,update.miui.com'
+  - 'DOMAIN,file.update.miui.com'
+  - 'DOMAIN,bigota.d.miui.com'
+  - 'DOMAIN,hugeota.d.miui.com'
+  - 'DOMAIN,ultimateota.d.miui.com'
+  # 小米应用商店
+  - 'DOMAIN,app.mi.com'
+  - 'DOMAIN,app.market.xiaomi.com'
+  - 'DOMAIN,file.market.xiaomi.com'
+  # 小米推送和联网检测
+  - 'DOMAIN-SUFFIX,xmpush.xiaomi.com'
+  - 'DOMAIN-SUFFIX,app.chat.xiaomi.net'
+  - 'DOMAIN,resolver.msg.xiaomi.net'
+  - 'DOMAIN,connect.rom.miui.com'

@@ -1,6 +1,8 @@
-// Clash-Rules-Android v1.0.3
+// 小米平板 · 澎湃 OS 4（基于 Clash-Rules-Android v1.0.3）
 function main(config) {
-  const source = "https://raw.githubusercontent.com/moedream123-code/Clash-Rules-Android/v1.0.3/rules/";
+  const source = "https://raw.githubusercontent.com/magpear/Clash-Rules-Android/v1.0.3/rules/";
+  const tabletSource = "https://raw.githubusercontent.com/magpear/Clash-Rules-Android/hyperos4-xiaomi-pad/rules/";
+  const tabletDirect = "hyperos4-xiaomi-pad-direct";
   const snapshots = {
   "ai-apps": [
     "PROCESS-NAME,com.openai.chatgpt",
@@ -119,6 +121,25 @@ function main(config) {
     "IP-CIDR6,2a0a:f280::/32,no-resolve"
   ]
 };
+  snapshots[tabletDirect] = [
+    "DOMAIN-SUFFIX,account.xiaomi.com",
+    "DOMAIN-SUFFIX,id.mi.com",
+    "DOMAIN,i.mi.com",
+    "DOMAIN,i.xiaomi.com",
+    "DOMAIN-SUFFIX,micloud.xiaomi.net",
+    "DOMAIN,update.miui.com",
+    "DOMAIN,file.update.miui.com",
+    "DOMAIN,bigota.d.miui.com",
+    "DOMAIN,hugeota.d.miui.com",
+    "DOMAIN,ultimateota.d.miui.com",
+    "DOMAIN,app.mi.com",
+    "DOMAIN,app.market.xiaomi.com",
+    "DOMAIN,file.market.xiaomi.com",
+    "DOMAIN-SUFFIX,xmpush.xiaomi.com",
+    "DOMAIN-SUFFIX,app.chat.xiaomi.net",
+    "DOMAIN,resolver.msg.xiaomi.net",
+    "DOMAIN,connect.rom.miui.com"
+  ];
   const taiwan = "Android-AI-TW";
   const japan = "Android-JP";
   const flyint = "FlyintPro";
@@ -137,11 +158,14 @@ function main(config) {
     ["social-apps", flyint],
     ["social-domains", flyint],
     ["telegram-ip", flyint],
+    [tabletDirect, "DIRECT"],
   ];
   const providerId = file => "android-v1-" + file;
   const prefix = policy.flatMap(([file, group]) => {
     const id = providerId(file);
-    return ["RULE-SET," + id + "," + group, "AND,((NETWORK,UDP),(RULE-SET," + id + ")),REJECT"];
+    const rule = "RULE-SET," + id + "," + group;
+    if (group === "DIRECT") return [rule];
+    return [rule, "AND,((NETWORK,UDP),(RULE-SET," + id + ")),REJECT"];
   });
   const reapplied = prefix.every((rule, i) => rule === config.rules[i]);
   const original = reapplied ? config.rules.slice(prefix.length) : config.rules;
@@ -182,7 +206,7 @@ function main(config) {
   const providers = { ...config["rule-providers"] };
   for (const [file, payload] of Object.entries(snapshots)) {
     const id = providerId(file);
-    const url = source + file + ".yaml";
+    const url = (file === tabletDirect ? tabletSource : source) + file + ".yaml";
     const existing = providers[id];
     if (existing && (!reapplied || existing.url !== url)) throw new Error("Rule provider name already in use: " + id);
     providers[id] = {
